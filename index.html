@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BioHack">
+<meta name="theme-color" content="#0d0f14">
+<title>BioHack — Мой план</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Mulish:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f14;
+  --surface: #13161d;
+  --surface2: #1a1e28;
+  --border: #252a38;
+  --accent: #4fd1c5;
+  --purple: #7b61ff;
+  --orange: #f6ad55;
+  --danger: #fc8181;
+  --green: #68d391;
+  --pink: #f687b3;
+  --text: #e8eaf0;
+  --muted: #6b7280;
+  --soft: #9ca3af;
+  --nav-h: 68px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Mulish', sans-serif;
+  font-weight: 300;
+}
+
+/* APP SHELL */
+.app {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+/* HEADER */
+.app-header {
+  padding: 52px 20px 16px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+}
+.header-top { display: flex; align-items: center; justify-content: space-between; }
+.app-logo {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.app-logo span { color: var(--accent); }
+.header-chip {
+  font-size: 10px;
+  font-family: 'Unbounded', sans-serif;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 4px 12px;
+  text-transform: uppercase;
+}
+
+/* SCREENS */
+.screens {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding: 20px 16px calc(var(--nav-h) + 20px);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(30px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  -webkit-overflow-scrolling: touch;
+}
+.screen.active {
+  opacity: 1;
+  pointer-events: all;
+  transform: translateX(0);
+}
+
+/* NAV */
+.app-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: var(--nav-h);
+  background: rgba(13,15,20,0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  z-index: 100;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px 4px;
+  transition: all 0.2s;
+  position: relative;
+}
+.nav-btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 0; height: 2px;
+  border-radius: 0 0 4px 4px;
+  transition: width 0.3s ease;
+}
+.nav-btn.active::before { width: 32px; }
+.nav-btn[data-tab="plan"].active::before { background: var(--accent); }
+.nav-btn[data-tab="food"].active::before { background: var(--green); }
+.nav-btn[data-tab="supps"].active::before { background: var(--purple); }
+
+.nav-icon {
+  font-size: 20px;
+  transition: transform 0.2s;
+}
+.nav-btn.active .nav-icon { transform: scale(1.1); }
+.nav-label {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: color 0.2s;
+}
+.nav-btn[data-tab="plan"].active .nav-label { color: var(--accent); }
+.nav-btn[data-tab="food"].active .nav-label { color: var(--green); }
+.nav-btn[data-tab="supps"].active .nav-label { color: var(--purple); }
+
+/* SHARED COMPONENTS */
+.section-title {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 24px 0 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.card-header {
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+.card-emoji { font-size: 18px; }
+.card-title { font-family: 'Unbounded', sans-serif; font-size: 12px; font-weight: 600; color: var(--text); }
+.card-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.card-body { padding: 12px 16px 14px; }
+
+.item {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(37,42,56,0.6);
+}
+.item:last-child { border-bottom: none; padding-bottom: 0; }
+.item-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  flex-shrink: 0; margin-top: 7px;
+}
+.d-teal { background: var(--accent); }
+.d-green { background: var(--green); }
+.d-orange { background: var(--orange); }
+.d-purple { background: var(--purple); }
+.d-red { background: var(--danger); }
+.d-gray { background: var(--muted); }
+
+.item-text { font-size: 13px; color: var(--soft); line-height: 1.5; }
+.item-text strong { color: var(--text); font-weight: 600; }
+.item-text em { font-size: 11px; color: var(--muted); font-style: normal; display: block; margin-top: 1px; }
+
+/* TAGS */
+.tag {
+  display: inline-block;
+  font-size: 9px; padding: 2px 8px;
+  border-radius: 100px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+.tag-t { background: rgba(79,209,197,0.12); color: var(--accent); }
+.tag-g { background: rgba(104,211,145,0.12); color: var(--green); }
+.tag-o { background: rgba(246,173,85,0.12); color: var(--orange); }
+.tag-p { background: rgba(123,97,255,0.12); color: #a78bfa; }
+.tag-r { background: rgba(252,129,129,0.12); color: var(--danger); }
+.tag-gray { background: rgba(107,114,128,0.12); color: var(--muted); }
+
+/* TIMELINE */
+.timeline { position: relative; }
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 46px; top: 0; bottom: 0;
+  width: 1px; background: var(--border);
+}
+.tl-row {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  position: relative;
+  margin-bottom: 2px;
+}
+.tl-time {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 9px; color: var(--muted);
+  padding: 14px 8px 14px 0;
+  display: flex; align-items: flex-start;
+  padding-top: 16px;
+  line-height: 1.3;
+}
+.tl-dot {
+  position: absolute; left: 42px; top: 17px;
+  width: 9px; height: 9px; border-radius: 50%;
+  border: 2px solid var(--bg); z-index: 2;
+}
+.tl-content {
+  padding: 12px 0 12px 18px;
+  border-bottom: 1px solid rgba(37,42,56,0.4);
+}
+.tl-row:last-child .tl-content { border-bottom: none; }
+.tl-label { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+.tl-desc { font-size: 12px; color: var(--soft); line-height: 1.5; }
+.tl-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+
+/* PHASE CARDS */
+.phase-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 10px;
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 14px;
+}
+.phase-num {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 9px; color: var(--muted);
+  line-height: 1.4;
+}
+.phase-num-big {
+  font-size: 28px; font-weight: 700;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--border);
+  line-height: 1; display: block; margin-top: 4px;
+}
+.phase-title { font-family: 'Unbounded', sans-serif; font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.phase-desc { font-size: 12px; color: var(--soft); margin-bottom: 10px; }
+.phase-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+
+/* SUPP TABLE */
+.supp-table { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 10px; }
+.supp-row { border-bottom: 1px solid var(--border); }
+.supp-row:last-child { border-bottom: none; }
+.supp-main { padding: 12px 14px 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.supp-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.supp-dose { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.supp-details { padding: 0 14px 12px; font-size: 12px; color: var(--soft); display: flex; flex-wrap: wrap; gap: 8px; }
+.supp-detail { background: var(--surface2); border-radius: 8px; padding: 4px 10px; }
+.supp-detail span { color: var(--muted); }
+.supp-science { margin: 0 14px 12px; font-size: 11px; color: var(--muted); background: var(--surface2); border-radius: 8px; padding: 8px 10px; border-left: 2px solid var(--border); }
+.supp-science.good { border-left-color: var(--green); }
+.supp-science.warn { border-left-color: var(--orange); }
+
+/* WATER STRIP */
+.water-strip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+  text-align: center;
+}
+.water-val { font-family: 'Unbounded', sans-serif; font-size: 22px; font-weight: 700; color: var(--accent); }
+.water-unit { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 2px; }
+.water-desc { font-size: 11px; color: var(--soft); margin-top: 4px; }
+
+/* NO-LIST */
+.no-item {
+  background: var(--surface);
+  border: 1px solid rgba(252,129,129,0.15);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  display: flex; gap: 12px;
+}
+.no-icon { font-size: 16px; flex-shrink: 0; }
+.no-title { font-size: 13px; font-weight: 600; color: var(--danger); margin-bottom: 2px; }
+.no-desc { font-size: 12px; color: var(--soft); }
+.no-alt { font-size: 11px; color: var(--accent); margin-top: 3px; }
+
+/* MACRO STRIP */
+.macro-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.macro-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 8px;
+  text-align: center;
+}
+.macro-val { font-family: 'Unbounded', sans-serif; font-size: 18px; font-weight: 700; line-height: 1; }
+.macro-unit { font-size: 9px; color: var(--muted); margin: 2px 0; }
+.macro-label { font-size: 9px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+/* CONFLICT */
+.conflict {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  display: flex; gap: 12px;
+}
+.conflict-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+.conflict-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+.conflict-desc { font-size: 12px; color: var(--soft); }
+
+/* HERO */
+.hero {
+  background: linear-gradient(135deg, rgba(79,209,197,0.08) 0%, rgba(123,97,255,0.06) 100%);
+  border: 1px solid rgba(79,209,197,0.15);
+  border-radius: 16px;
+  padding: 20px 16px;
+  margin-bottom: 20px;
+}
+.hero-label { font-family: 'Unbounded', sans-serif; font-size: 9px; letter-spacing: 0.2em; color: var(--accent); text-transform: uppercase; margin-bottom: 8px; }
+.hero-title { font-family: 'Unbounded', sans-serif; font-size: 20px; font-weight: 700; line-height: 1.2; margin-bottom: 8px; }
+.hero-title span { color: var(--accent); }
+.hero-desc { font-size: 13px; color: var(--soft); line-height: 1.6; }
+.hero-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.hero-chip { font-size: 11px; background: var(--surface2); border: 1px solid var(--border); border-radius: 100px; padding: 4px 12px; color: var(--soft); }
+
+/* SCROLL */
+::-webkit-scrollbar { display: none; }
+
+@keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+.screen.active > * { animation: fadeUp 0.4s ease both; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="app-header">
+    <div class="header-top">
+      <div class="app-logo">Bio<span>Hack</span></div>
+      <div class="header-chip">Ночной режим</div>
+    </div>
+  </div>
+
+  <!-- SCREENS -->
+  <div class="screens">
+
+    <!-- ===== ЭКРАН 1: ПЛАН ДЕЙСТВИЙ ===== -->
+    <div class="screen active" id="screen-plan">
+
+      <div class="hero">
+        <div class="hero-label">План действий</div>
+        <div class="hero-title">Режим<br><span>17:00 → 00:00</span></div>
+        <div class="hero-desc">Кифоз · TRX дома → зал · Постепенное внедрение привычек</div>
+        <div class="hero-chips">
+          <div class="hero-chip">💼 Работа 00:00–10:00</div>
+          <div class="hero-chip">😴 Сон 10:00–17:00</div>
+          <div class="hero-chip">🦴 Кифоз учитывается</div>
+          <div class="hero-chip">🏠 TRX + гантели</div>
+        </div>
+      </div>
+
+      <div class="section-title">🗓️ Расписание дня</div>
+
+      <div class="card">
+        <div class="card-body" style="padding:0 16px">
+          <div class="timeline">
+
+            <div class="tl-row">
+              <div class="tl-time">17:00</div>
+              <div class="tl-dot" style="background:var(--accent)"></div>
+              <div class="tl-content">
+                <div class="tl-label">Подъём — запуск дня</div>
+                <div class="tl-desc">Яркий свет 5–10 мин. Стакан воды с солью + лимон 500 мл.</div>
+                <div class="tl-tags"><span class="tag tag-t">Якорь дня</span></div>
+              </div>
+            </div>
+
+            <div class="tl-row">
+              <div class="tl-time">17:10</div>
+              <div class="tl-dot" style="background:var(--orange)"></div>
+              <div class="tl-content">
+                <div class="tl-label">Гимнастика для спины — 20 мин</div>
+                <div class="tl-desc">Ежедневно. Кошка-корова · Face pull · Планка · Ягодичный мостик.</div>
+                <div class="tl-tags"><span class="tag tag-o">Приоритет №1</span><span class="tag tag-gray">Ежедневно</span></div>
+              </div>
+            </div>
+
+            <div class="tl-row">
+              <div class="tl-time">17:35</div>
+              <div class="tl-dot" style="background:var(--accent)"></div>
+              <div class="tl-content">
+                <div class="tl-label">Контрастный душ — 5–10 мин</div>
+                <div class="tl-desc">После гимнастики — тело разогрето, эффект максимальный.</div>
+                <div class="tl-tags"><span class="tag tag-t">Дофамин</span><span class="tag tag-t">Бодрость</span></div>
+              </div>
+            </div>
+
+            <div class="tl-row">
+              <div class="tl-time">18:00</div>
+              <div class="tl-dot" style="background:var(--muted)"></div>
+              <div class="tl-content">
+                <div class="tl-label">Завтрак</div>
+                <div class="tl-desc">Белок + сложные углеводы. Кофе не раньше 90 мин после подъёма (~18:30).</div>
+              </div>
+            </div>
+
+            <div class="tl-row">
+              <div class="tl-time">19:00–20:00</div>
+              <div class="tl-dot" style="background:var(--purple)"></div>
+              <div class="tl-content">
+                <div class="tl-label">Тренировка TRX — 40–50 мин</div>
+                <div class="tl-desc">3× в неделю (пн/ср/пт). В остальные дни — прогулка 20–30 мин.</div>
+                <div class="tl-tags"><span class="tag tag-p">TRX дома</span><span class="tag tag-p">3×/нед</span></div>
+              </div>
+            </div>
+
+            <div class="tl-row">
+              <div class="tl-time">20:00</div>
+              <div class="tl-dot" style="background:var(--muted)"></div>
+              <div class="tl-content">
+                <div class="tl-label">Обед</div>
+                <div class="tl-desc">Мясо/рыба + крупа + овощи. После — 10 мин прогулка.</div>
+              </div>
+            </div>
+
+            <div class="tl-row">
+              <div class="tl-time">21:00</div>
+              <div class="tl-dot" style="background:var(--green)"></div>
+              <div class="tl-content">
+                <div class="tl-label">Массаж у специалиста — 1×/нед</div>
+                <div class="tl-desc">В день без тренировки. Акцент: грудной отдел и шея. После — 10 мин растяжка.</div>
+                <div class="tl-tags"><span class="tag tag-g">1× в нед</span></div>
+              </div>
+            </div>
+
+            <div class="tl-row">
+              <div class="tl-time">22:00</div>
+              <div class="tl-dot" style="background:var(--muted)"></div>
+              <div class="tl-content">
+                <div class="tl-label">Ужин — лёгкий</div>
+                <div class="tl-desc">Белок + овощи. Без тяжёлых углеводов. Последний кофе не позже.</div>
+              </div>
+            </div>
+
+            <div class="tl-row">
+              <div class="tl-time">23:00</div>
+              <div class="tl-dot" style="background:var(--purple)"></div>
+              <div class="tl-content">
+                <div class="tl-label">Подготовка к смене</div>
+                <div class="tl-desc">Ашваганда + Магний. Дыхание 4-7-8 · 5 мин. Свет приглушить.</div>
+                <div class="tl-tags"><span class="tag tag-p">Антистресс</span></div>
+              </div>
+            </div>
+
+            <div class="tl-row">
+              <div class="tl-time">00:00–10:00</div>
+              <div class="tl-dot" style="background:var(--danger)"></div>
+              <div class="tl-content">
+                <div class="tl-label">Работа</div>
+                <div class="tl-desc">В 02:00 — перекус: творог / орехи. Каждый час вставать на 5 мин.</div>
+                <div class="tl-tags"><span class="tag tag-r">Ночная смена</span></div>
+              </div>
+            </div>
+
+            <div class="tl-row">
+              <div class="tl-time">09:30</div>
+              <div class="tl-dot" style="background:var(--accent)"></div>
+              <div class="tl-content">
+                <div class="tl-label">Протокол засыпания</div>
+                <div class="tl-desc">Блэкаут шторы · Беруши · 18–20°C · Дыхание 4-7-8.</div>
+                <div class="tl-tags"><span class="tag tag-t">Сон 10:00–17:00</span></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">🦴 Комплекс для спины — ежедневно</div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-emoji">🔄</div>
+          <div><div class="card-title">Мобильность — 8 мин</div><div class="card-sub">Каждый день перед душем</div></div>
+        </div>
+        <div class="card-body">
+          <div class="item"><div class="item-dot d-orange"></div><div class="item-text"><strong>Кошка-корова</strong> — 10 повт. медленно с дыханием</div></div>
+          <div class="item"><div class="item-dot d-orange"></div><div class="item-text"><strong>Раскрытие грудной клетки</strong> на краю дивана — 2×10</div></div>
+          <div class="item"><div class="item-dot d-orange"></div><div class="item-text"><strong>Повороты лёжа</strong> — колени к груди, поворот таза — 10/сторону</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-emoji">💪</div>
+          <div><div class="card-title">Укрепление — 12 мин</div><div class="card-sub">Ключ к исправлению кифоза</div></div>
+        </div>
+        <div class="card-body">
+          <div class="item"><div class="item-dot d-orange"></div><div class="item-text"><strong>Face pull резинкой</strong> — 3×15 <em>задние дельты + ромбовидные</em></div></div>
+          <div class="item"><div class="item-dot d-orange"></div><div class="item-text"><strong>Планка на предплечьях</strong> — 3×30 сек <em>нейтральный позвоночник</em></div></div>
+          <div class="item"><div class="item-dot d-orange"></div><div class="item-text"><strong>Ягодичный мостик</strong> — 3×15 <em>снимает нагрузку с поясницы</em></div></div>
+        </div>
+      </div>
+
+      <div class="section-title">💪 TRX тренировки</div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-emoji">🅰️</div>
+          <div><div class="card-title">День А — Тяга + Низ</div><div class="card-sub">Пн / Ср</div></div>
+        </div>
+        <div class="card-body">
+          <div class="item"><div class="item-dot d-purple"></div><div class="item-text"><strong>TRX тяга к груди</strong> — 3×12</div></div>
+          <div class="item"><div class="item-dot d-purple"></div><div class="item-text"><strong>TRX тяга одной рукой</strong> — 3×10/сторону</div></div>
+          <div class="item"><div class="item-dot d-purple"></div><div class="item-text"><strong>TRX приседания</strong> — 3×15 <em>поддержка снижает нагрузку на спину</em></div></div>
+          <div class="item"><div class="item-dot d-purple"></div><div class="item-text"><strong>TRX ягодичный мостик</strong> — 3×15</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-emoji">🅱️</div>
+          <div><div class="card-title">День Б — Жим + Кор</div><div class="card-sub">Пт</div></div>
+        </div>
+        <div class="card-body">
+          <div class="item"><div class="item-dot d-purple"></div><div class="item-text"><strong>TRX отжимания</strong> — 3×12 <em>угол по силам</em></div></div>
+          <div class="item"><div class="item-dot d-purple"></div><div class="item-text"><strong>TRX жим стоя</strong> — 3×12</div></div>
+          <div class="item"><div class="item-dot d-purple"></div><div class="item-text"><strong>TRX выпады</strong> — 3×10/сторону</div></div>
+          <div class="item"><div class="item-dot d-purple"></div><div class="item-text"><strong>TRX планка с движением</strong> — 3×20 сек</div></div>
+        </div>
+      </div>
+
+      <div class="section-title">🚿 Контрастный душ — протокол</div>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="item"><div class="item-dot d-teal"></div><div class="item-text"><strong>Нед. 1–2:</strong> холодный финиш 20–30 сек в конце обычного душа</div></div>
+          <div class="item"><div class="item-dot d-teal"></div><div class="item-text"><strong>Нед. 3–4:</strong> холодный финиш увеличить до 60 сек</div></div>
+          <div class="item"><div class="item-dot d-teal"></div><div class="item-text"><strong>Мес. 2:</strong> тёплый 2 мин → холодный 30 сек → тёплый 2 мин → холодный 30 сек</div></div>
+          <div class="item"><div class="item-dot d-teal"></div><div class="item-text"><strong>Мес. 3+:</strong> полный контраст 3–4 цикла, заканчивать холодным</div></div>
+        </div>
+      </div>
+
+      <div class="section-title">🚀 Фазы внедрения</div>
+
+      <div class="phase-card">
+        <div class="phase-num">ФАЗА<span class="phase-num-big">01</span>Нед. 1–2</div>
+        <div><div class="phase-title">Фундамент</div><div class="phase-desc">Три привычки, не больше.</div><div class="phase-tags"><span class="tag tag-t">Подъём 17:00</span><span class="tag tag-o">Спина ежедн.</span><span class="tag tag-t">Холодный финиш</span></div></div>
+      </div>
+      <div class="phase-card">
+        <div class="phase-num">ФАЗА<span class="phase-num-big">02</span>Нед. 3–4</div>
+        <div><div class="phase-title">Движение</div><div class="phase-desc">База есть — добавляем нагрузку.</div><div class="phase-tags"><span class="tag tag-p">TRX 3×/нед</span><span class="tag tag-g">Массаж</span><span class="tag tag-gray">Прогулки</span></div></div>
+      </div>
+      <div class="phase-card">
+        <div class="phase-num">ФАЗА<span class="phase-num-big">03</span>Мес. 2</div>
+        <div><div class="phase-title">Биохакинг</div><div class="phase-desc">Инструменты оптимизации.</div><div class="phase-tags"><span class="tag tag-t">Контраст</span><span class="tag tag-p">Ашваганда</span><span class="tag tag-g">Омега-3</span></div></div>
+      </div>
+      <div class="phase-card">
+        <div class="phase-num">ФАЗА<span class="phase-num-big">04</span>Мес. 3+</div>
+        <div><div class="phase-title">Зал</div><div class="phase-desc">Спина окрепла — переходим.</div><div class="phase-tags"><span class="tag tag-p">Тренажёрный зал</span><span class="tag tag-t">Анализы крови</span><span class="tag tag-gray">Креатин</span></div></div>
+      </div>
+
+    </div>
+
+    <!-- ===== ЭКРАН 2: ПИТАНИЕ ===== -->
+    <div class="screen" id="screen-food">
+
+      <div class="hero" style="background:linear-gradient(135deg,rgba(104,211,145,0.08) 0%,rgba(79,209,197,0.06) 100%);border-color:rgba(104,211,145,0.15)">
+        <div class="hero-label" style="color:var(--green)">Питание</div>
+        <div class="hero-title">Чистое питание<br><span style="color:var(--green)">от природы</span></div>
+        <div class="hero-desc">Органика · Без сахара · Минимум обработки · 3 л воды/день</div>
+        <div class="hero-chips">
+          <div class="hero-chip">🌿 Органика</div>
+          <div class="hero-chip">❌ Без сахара</div>
+          <div class="hero-chip">💧 3 л воды</div>
+          <div class="hero-chip">🍳 Готовлю сам</div>
+        </div>
+      </div>
+
+      <div class="section-title">📊 Макросы — рекомпозиция</div>
+
+      <div class="macro-strip">
+        <div class="macro-card"><div class="macro-val" style="color:var(--orange)">2400</div><div class="macro-unit">ккал</div><div class="macro-label">Калории</div></div>
+        <div class="macro-card"><div class="macro-val" style="color:var(--accent)">180г</div><div class="macro-unit">день</div><div class="macro-label">Белок</div></div>
+        <div class="macro-card"><div class="macro-val" style="color:var(--pink)">75г</div><div class="macro-unit">день</div><div class="macro-label">Жиры</div></div>
+        <div class="macro-card"><div class="macro-val" style="color:var(--green)">240г</div><div class="macro-unit">день</div><div class="macro-label">Углев.</div></div>
+      </div>
+
+      <div class="section-title">🍽️ Приёмы пищи</div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-emoji">🌅</div><div><div class="card-title">18:00 — Завтрак ~600 ккал</div><div class="card-sub">После гимнастики и душа</div></div></div>
+        <div class="card-body">
+          <div class="item"><div class="item-dot d-green"></div><div class="item-text"><strong>Яйца 3 шт.</strong> от кур на выгуле</div></div>
+          <div class="item"><div class="item-dot d-green"></div><div class="item-text"><strong>Овсянка 80 г</strong> долгой варки с ягодами</div></div>
+          <div class="item"><div class="item-dot d-green"></div><div class="item-text"><strong>Творог 150 г</strong> фермерский без добавок</div></div>
+          <div class="item"><div class="item-dot d-green"></div><div class="item-text"><strong>Орехи 20 г</strong> сырые грецкие / миндаль</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-emoji">🍗</div><div><div class="card-title">20:00 — Обед ~700 ккал</div><div class="card-sub">Основной приём</div></div></div>
+        <div class="card-body">
+          <div class="item"><div class="item-dot d-green"></div><div class="item-text"><strong>Куриная грудка 200 г</strong> фермерская / рыба дикая</div></div>
+          <div class="item"><div class="item-dot d-green"></div><div class="item-text"><strong>Гречка или рис бурый 80 г</strong> сухой</div></div>
+          <div class="item"><div class="item-dot d-green"></div><div class="item-text"><strong>Овощи 200–300 г</strong> сезонные тушёные или свежие</div></div>
+          <div class="item"><div class="item-dot d-green"></div><div class="item-text"><strong>Оливковое масло Extra Virgin 1 ст.л.</strong></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-emoji">🥗</div><div><div class="card-title">22:00 — Ужин ~500 ккал</div><div class="card-sub">Без тяжёлых углеводов</div></div></div>
+        <div class="card-body">
+          <div class="item"><div class="item-dot d-green"></div><div class="item-text"><strong>Рыба 200 г</strong> лосось / треска / тунец</div></div>
+          <div class="item"><div class="item-dot d-green"></div><div class="item-text"><strong>Салат из свежих овощей</strong> с оливковым маслом</div></div>
+          <div class="item"><div class="item-dot d-green"></div><div class="item-text"><strong>Авокадо ½</strong> — полезные жиры, насыщение</div></div>
+          <div class="item"><div class="item-dot d-green"></div><div class="item-text"><strong>Зелень</strong> руккола, шпинат, петрушка</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-emoji">🌙</div><div><div class="card-title">02:00 — Ночной перекус ~350 ккал</div><div class="card-sub">Во время смены</div></div></div>
+        <div class="card-body">
+          <div class="item"><div class="item-dot d-green"></div><div class="item-text"><strong>Творог 200 г</strong> — медленный белок на ночь <em>не даёт разрушаться мышцам</em></div></div>
+          <div class="item"><div class="item-dot d-green"></div><div class="item-text"><strong>Орехи 15 г</strong> или протеиновый батончик без сахара</div></div>
+          <div class="item"><div class="item-dot d-green"></div><div class="item-text"><strong>Травяной чай</strong> ромашка или мята — без кофеина</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-emoji">🌄</div><div><div class="card-title">07:00 — Перед сном ~250 ккал</div><div class="card-sub">Казеиновый финиш</div></div></div>
+        <div class="card-body">
+          <div class="item"><div class="item-dot d-green"></div><div class="item-text"><strong>Казеиновый протеин</strong> или творог 150 г <em>питает мышцы 6–8 часов сна</em></div></div>
+          <div class="item"><div class="item-dot d-green"></div><div class="item-text"><strong>Кефир 200 мл</strong> живой — пробиотики + медленный белок</div></div>
+        </div>
+      </div>
+
+      <div class="section-title">💧 Норма воды — 3 л/день</div>
+
+      <div class="water-strip">
+        <div><div class="water-val">3 л</div><div class="water-unit">норма</div><div class="water-desc">35 мл/кг веса</div></div>
+        <div><div class="water-val">8–9</div><div class="water-unit">стаканов</div><div class="water-desc">по 350–400 мл</div></div>
+        <div><div class="water-val">+500</div><div class="water-unit">мл</div><div class="water-desc">после трен.</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="item"><div class="item-dot d-teal"></div><div class="item-text"><strong>17:00</strong> — 500 мл с солью + лимон (регидратация)</div></div>
+          <div class="item"><div class="item-dot d-teal"></div><div class="item-text"><strong>18:00–19:00</strong> — 300–400 мл до еды</div></div>
+          <div class="item"><div class="item-dot d-teal"></div><div class="item-text"><strong>19:00–20:00</strong> — 500 мл до/во время тренировки</div></div>
+          <div class="item"><div class="item-dot d-teal"></div><div class="item-text"><strong>20:00–22:00</strong> — 400–500 мл с едой</div></div>
+          <div class="item"><div class="item-dot d-teal"></div><div class="item-text"><strong>23:00–03:00</strong> — 400–500 мл (травяной чай — считается)</div></div>
+          <div class="item"><div class="item-dot d-teal"></div><div class="item-text"><strong>07:00–09:30</strong> — 300 мл перед сном (не больше)</div></div>
+        </div>
+      </div>
+
+      <div class="section-title">✅ Продукты — что покупать</div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-emoji">🥩</div><div><div class="card-title">Белок</div><div class="card-sub">Фермерское и дикое</div></div></div>
+        <div class="card-body">
+          <div class="item"><div class="item-dot d-green"></div><div class="item-text"><strong>Куриная грудка / индейка</strong> фермерская <em>без антибиотиков</em></div></div>
+          <div class="item"><div class="item-dot d-green"></div><div class="item-text"><strong>Говядина травяного откорма</strong> <em>богата CLA и омега-3</em></div></div>
+          <div class="item"><div class="item-dot d-green"></div><div class="item-text"><strong>Яйца от кур на выгуле</strong> <em>желток особенно ценен</em></div></div>
+          <div class="item"><div class="item-dot d-green"></div><div class="item-text"><strong>Лосось дикий / скумбрия / сардины</strong> <em>омега-3, астаксантин</em></div></div>
+          <div class="item"><div class="item-dot d-green"></div><div class="item-text"><strong>Творог 5%, кефир, греческий йогурт</strong> <em>без крахмала в составе</em></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-emoji">🌾</div><div><div class="card-title">Углеводы + жиры</div><div class="card-sub">Цельные и холодного отжима</div></div></div>
+        <div class="card-body">
+          <div class="item"><div class="item-dot d-orange"></div><div class="item-text"><strong>Гречка, бурый рис, киноа, овсянка</strong> <em>долгой варки — не быстрорастворимая</em></div></div>
+          <div class="item"><div class="item-dot d-orange"></div><div class="item-text"><strong>Батат, тыква, морковь</strong> <em>натуральные сложные углеводы</em></div></div>
+          <div class="item"><div class="item-dot d-orange"></div><div class="item-text"><strong>Авокадо, орехи сырые</strong> <em>не жареные в масле</em></div></div>
+          <div class="item"><div class="item-dot d-orange"></div><div class="item-text"><strong>Оливковое Extra Virgin</strong> <em>только для заправки, не для жарки</em></div></div>
+          <div class="item"><div class="item-dot d-orange"></div><div class="item-text"><strong>Кокосовое нерафинированное / ГХИ</strong> <em>для жарки</em></div></div>
+        </div>
+      </div>
+
+      <div class="section-title">❌ Убираем полностью</div>
+
+      <div class="no-item">
+        <div class="no-icon">🍬</div>
+        <div><div class="no-title">Добавленный сахар</div><div class="no-desc">Белый, коричневый, сироп, мёд промышленный.</div><div class="no-alt">→ Натуральный мёд в малых кол-вах — окей</div></div>
+      </div>
+      <div class="no-item">
+        <div class="no-icon">🧃</div>
+        <div><div class="no-title">Соки и сладкие напитки</div><div class="no-desc">Даже "100% натуральный" — фруктоза без клетчатки.</div><div class="no-alt">→ Цельный фрукт или вода с лимоном</div></div>
+      </div>
+      <div class="no-item">
+        <div class="no-icon">🍞</div>
+        <div><div class="no-title">Белый хлеб и выпечка</div><div class="no-desc">Рафинированная мука = пустые углеводы.</div><div class="no-alt">→ Цельнозерновой на закваске — редко</div></div>
+      </div>
+      <div class="no-item">
+        <div class="no-icon">🌻</div>
+        <div><div class="no-title">Рафинированные масла</div><div class="no-desc">Подсолнечное, кукурузное — провоспалительные.</div><div class="no-alt">→ Оливковое, кокосовое, ГХИ</div></div>
+      </div>
+      <div class="no-item">
+        <div class="no-icon">🧀</div>
+        <div><div class="no-title">Колбасы, плавленые сыры</div><div class="no-desc">Нитриты, фосфаты, усилители вкуса.</div><div class="no-alt">→ Фермерское мясо, твёрдый сыр</div></div>
+      </div>
+      <div class="no-item">
+        <div class="no-icon">🥤</div>
+        <div><div class="no-title">Алкоголь</div><div class="no-desc">Блокирует синтез белка, нарушает сон, снижает тестостерон.</div></div>
+      </div>
+
+    </div>
+
+    <!-- ===== ЭКРАН 3: ДОБАВКИ ===== -->
+    <div class="screen" id="screen-supps">
+
+      <div class="hero" style="background:linear-gradient(135deg,rgba(123,97,255,0.08) 0%,rgba(79,209,197,0.05) 100%);border-color:rgba(123,97,255,0.2)">
+        <div class="hero-label" style="color:var(--purple)">Добавки</div>
+        <div class="hero-title">Полный стек<br><span style="color:var(--purple)">по науке</span></div>
+        <div class="hero-desc">Каждая добавка: доказательная база, доза, время приёма</div>
+      </div>
+
+      <div class="section-title">✅ Tier 1 — Обязательно</div>
+
+      <div class="supp-table">
+        <div class="supp-row">
+          <div class="supp-main"><div><div class="supp-name">Витамин D3 + K2</div><div class="supp-dose">D3: 4000–5000 МЕ · K2 (МК-7): 100–200 мкг</div></div><span class="tag tag-r">Обязательно</span></div>
+          <div class="supp-details"><div class="supp-detail"><span>Когда: </span>С завтраком ~18:00</div><div class="supp-detail"><span>Форма: </span>жирорастворимые</div></div>
+          <div class="supp-science good">🔬 Ночник = нет солнца = дефицит почти гарантирован. K2 направляет кальций в кости, не в сосуды. D3+K2+Магний — сильная синергия.</div>
+        </div>
+        <div class="supp-row">
+          <div class="supp-main"><div><div class="supp-name">Магний глицинат</div><div class="supp-dose">300–400 мг / день</div></div><span class="tag tag-r">Обязательно</span></div>
+          <div class="supp-details"><div class="supp-detail"><span>Когда: </span>Перед сном ~09:30</div><div class="supp-detail"><span>Форма: </span>глицинат, не оксид</div></div>
+          <div class="supp-science good">🔬 Сон, снижение кортизола, восстановление мышц. Глицин дополнительно улучшает глубину сна. Дефицит у 70% ночников.</div>
+        </div>
+        <div class="supp-row">
+          <div class="supp-main"><div><div class="supp-name">Омега-3 / Рыбий жир</div><div class="supp-dose">2–3 г ЭПК+ДГК / день</div></div><span class="tag tag-r">Обязательно</span></div>
+          <div class="supp-details"><div class="supp-detail"><span>Когда: </span>С едой (делить на 2)</div><div class="supp-detail"><span>Важно: </span>смотри ЭПК+ДГК</div></div>
+          <div class="supp-science good">🔬 Снижает воспаление в позвоночнике и суставах. Мозг и настроение ночью. Особенно важно при кифозе.</div>
+        </div>
+      </div>
+
+      <div class="section-title">💪 Для мышц и восстановления</div>
+
+      <div class="supp-table">
+        <div class="supp-row">
+          <div class="supp-main"><div><div class="supp-name">Whey протеин</div><div class="supp-dose">25–30 г белка · 1 порция/день</div></div><span class="tag tag-g">Отлично</span></div>
+          <div class="supp-details"><div class="supp-detail"><span>Когда: </span>После тренировки 30–60 мин</div><div class="supp-detail"><span>Роль: </span>дополнение к еде</div></div>
+          <div class="supp-science good">🔬 Morton et al. 2018: whey достоверно увеличивает мышечную массу и силу. Считай суммарный белок — если 180 г из еды, порцию можно пропустить.</div>
+        </div>
+        <div class="supp-row">
+          <div class="supp-main"><div><div class="supp-name">Креатин моногидрат</div><div class="supp-dose">5 г / день · с фазы 2</div></div><span class="tag tag-g">Отлично</span></div>
+          <div class="supp-details"><div class="supp-detail"><span>Когда: </span>С любой едой</div><div class="supp-detail"><span>Начать: </span>нед. 5–6</div></div>
+          <div class="supp-science good">🔬 500+ исследований. +5–15% к силовым показателям. Первые 2 нед. +1–2 кг — это вода в мышцах, норма. Пить воды +500 мл/день.</div>
+        </div>
+        <div class="supp-row">
+          <div class="supp-main"><div><div class="supp-name">Коллаген + витамин С</div><div class="supp-dose">10 г коллагена + 100 мг вит. С</div></div><span class="tag tag-o">Важно</span></div>
+          <div class="supp-details"><div class="supp-detail"><span>Когда: </span>За 30–60 мин до трен.</div><div class="supp-detail"><span>Важно: </span>С всегда вместе</div></div>
+          <div class="supp-science good">🔬 Shaw et al. 2017: коллаген+С перед нагрузкой удваивает синтез коллагена в связках. При кифозе — приоритет.</div>
+        </div>
+      </div>
+
+      <div class="section-title">🧘 Антистресс и сон</div>
+
+      <div class="supp-table">
+        <div class="supp-row">
+          <div class="supp-main"><div><div class="supp-name">Ашваганда KSM-66</div><div class="supp-dose">300–600 мг / день</div></div><span class="tag tag-o">Важно</span></div>
+          <div class="supp-details"><div class="supp-detail"><span>Когда: </span>Вечером ~23:00</div><div class="supp-detail"><span>Эффект: </span>через 4–8 нед</div></div>
+          <div class="supp-science good">🔬 Chandrasekhar 2012: KSM-66 снизил кортизол на 27.9%, улучшил сон. Ночной стресс — хронический, адаптоген необходим.</div>
+        </div>
+        <div class="supp-row">
+          <div class="supp-main"><div><div class="supp-name">Мелатонин</div><div class="supp-dose">0.5–1 мг / день</div></div><span class="tag tag-gray">По нужде</span></div>
+          <div class="supp-details"><div class="supp-detail"><span>Когда: </span>За 30 мин до сна</div><div class="supp-detail"><span>Режим: </span>не каждый день</div></div>
+          <div class="supp-science warn">⚠️ Только при трудностях с дневным засыпанием. Минимальная доза — не вызывает привыкания при разумном использовании.</div>
+        </div>
+      </div>
+
+      <div class="section-title">🌿 Дополнительный стек</div>
+
+      <div class="supp-table">
+        <div class="supp-row">
+          <div class="supp-main"><div><div class="supp-name">Цинк</div><div class="supp-dose">15–25 мг / день</div></div><span class="tag tag-g">Полезно</span></div>
+          <div class="supp-details"><div class="supp-detail"><span>Когда: </span>С ужином ~22:00</div><div class="supp-detail"><span>Важно: </span>отдельно от железа</div></div>
+        </div>
+        <div class="supp-row">
+          <div class="supp-main"><div><div class="supp-name">Спирулина</div><div class="supp-dose">3–5 г / день</div></div><span class="tag tag-o">Умеренно</span></div>
+          <div class="supp-details"><div class="supp-detail"><span>Когда: </span>С завтраком ~18:00</div></div>
+          <div class="supp-science warn">⚠️ Антиоксидант, снижает СРБ. Маркетинг преувеличивает — реальная польза умеренная, но есть.</div>
+        </div>
+        <div class="supp-row">
+          <div class="supp-main"><div><div class="supp-name">Хлорофилл</div><div class="supp-dose">100–300 мг / день</div></div><span class="tag tag-gray">Слабая база</span></div>
+          <div class="supp-details"><div class="supp-detail"><span>Когда: </span>Утром с водой ~17:00</div></div>
+          <div class="supp-science warn">⚠️ Антиоксидант. Крупных РКИ нет. Вреда нет, польза скромная — не завышай ожиданий.</div>
+        </div>
+        <div class="supp-row">
+          <div class="supp-main"><div><div class="supp-name">Л-карнитин</div><div class="supp-dose">1000–2000 мг / день</div></div><span class="tag tag-o">Условно</span></div>
+          <div class="supp-details"><div class="supp-detail"><span>Когда: </span>До трен. с углеводами</div></div>
+          <div class="supp-science warn">⚠️ При 180 г белка/день — эффект минимальный. Работает при дефиците карнитина (вегетарианцы, пожилые). Можно включить или исключить.</div>
+        </div>
+      </div>
+
+      <div class="section-title">🗓️ Расписание приёма</div>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="item"><div class="item-dot d-teal"></div><div class="item-text"><strong>17:00 — Подъём:</strong> Хлорофилл в воде с лимоном</div></div>
+          <div class="item"><div class="item-dot d-orange"></div><div class="item-text"><strong>18:00 — Завтрак:</strong> D3+K2 · Коллаген+С · Омега-3 (1г) · Спирулина · Мультивитамин</div></div>
+          <div class="item"><div class="item-dot d-purple"></div><div class="item-text"><strong>19:00 — До трен.:</strong> Whey протеин · Л-карнитин (опц.) · Изотоник</div></div>
+          <div class="item"><div class="item-dot d-green"></div><div class="item-text"><strong>20:00 — Обед:</strong> Омега-3 (1–2г) · Креатин 5г (фаза 2+)</div></div>
+          <div class="item"><div class="item-dot d-gray"></div><div class="item-text"><strong>22:00 — Ужин:</strong> Цинк 15–25 мг</div></div>
+          <div class="item"><div class="item-dot d-purple"></div><div class="item-text"><strong>23:00 — Перед сменой:</strong> Ашваганда 300–600 мг</div></div>
+          <div class="item"><div class="item-dot d-teal"></div><div class="item-text"><strong>09:30 — Перед сном:</strong> Магний глицинат 300–400 мг · Мелатонин (если нужно)</div></div>
+        </div>
+      </div>
+
+      <div class="section-title">⚡ Синергии и конфликты</div>
+
+      <div class="conflict"><div class="conflict-icon">🟢</div><div><div class="conflict-title">D3 + K2 + Магний</div><div class="conflict-desc">Магний активирует D3. K2 направляет кальций правильно. Главная синергия стека.</div></div></div>
+      <div class="conflict"><div class="conflict-icon">🟢</div><div><div class="conflict-title">Коллаген + витамин С — всегда вместе</div><div class="conflict-desc">Без С коллаген не синтезируется полноценно. Обязательная пара.</div></div></div>
+      <div class="conflict"><div class="conflict-icon">🔴</div><div><div class="conflict-title">Железо блокирует цинк и магний</div><div class="conflict-desc">Мультивитамин с железом — разноси от магния и цинка на 2+ часа.</div></div></div>
+      <div class="conflict"><div class="conflict-icon">🔴</div><div><div class="conflict-title">Кофе снижает усвоение цинка</div><div class="conflict-desc">Не пить кофе за 1 час до и после приёма минералов.</div></div></div>
+      <div class="conflict"><div class="conflict-icon">🟡</div><div><div class="conflict-title">Мультивитамин — проверь D3 в составе</div><div class="conflict-desc">Суммарно не более 10 000 МЕ/день. Уменьши отдельный D3 если есть в комплексе.</div></div></div>
+
+      <div class="section-title">🔬 Анализы — сдать в первую очередь</div>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="item"><div class="item-dot d-purple"></div><div class="item-text"><strong>Витамин D (25-OH)</strong> — почти точно дефицит у ночника</div></div>
+          <div class="item"><div class="item-dot d-purple"></div><div class="item-text"><strong>Тестостерон общий и свободный</strong> — ночной график снижает</div></div>
+          <div class="item"><div class="item-dot d-purple"></div><div class="item-text"><strong>ТТГ</strong> — щитовидная, влияет на вес и энергию</div></div>
+          <div class="item"><div class="item-dot d-purple"></div><div class="item-text"><strong>Общий анализ крови</strong> — железо, гемоглобин</div></div>
+          <div class="item"><div class="item-dot d-purple"></div><div class="item-text"><strong>Глюкоза и инсулин</strong> — чувствительность к углеводам</div></div>
+          <div class="item"><div class="item-dot d-purple"></div><div class="item-text"><strong>Кортизол утренний</strong> — хронический стресс от ночей</div></div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- NAV -->
+  <nav class="app-nav">
+    <button class="nav-btn active" data-tab="plan" onclick="switchTab('plan', this)">
+      <div class="nav-icon">🗓️</div>
+      <div class="nav-label">План</div>
+    </button>
+    <button class="nav-btn" data-tab="food" onclick="switchTab('food', this)">
+      <div class="nav-icon">🥗</div>
+      <div class="nav-label">Питание</div>
+    </button>
+    <button class="nav-btn" data-tab="supps" onclick="switchTab('supps', this)">
+      <div class="nav-icon">💊</div>
+      <div class="nav-label">Добавки</div>
+    </button>
+  </nav>
+
+</div>
+
+<script>
+function switchTab(tab, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + tab).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('screen-' + tab).scrollTop = 0;
+}
+</script>
+
+</body>
+</html>
